@@ -1,0 +1,31 @@
+employee_import_history.form:
+  path: '/employee/import-history-upload'
+  defaults:
+    _form: '\Drupal\employee_import_history\Form\EmployeeImportHistoryForm'
+    _title: 'Import/Update employee'
+  requirements:
+    _permission: 'access content'
+
+employee_import_history.list:
+  path: '/admin/employee-import-history'
+  defaults:
+    _controller: '\Drupal\employee_import_history\Controller\EmployeeImportHistoryController::listing'
+    _title: 'Employee Import History'
+  requirements:
+    _permission: 'access content'
+
+employee_import_history.download_sample:
+  path: '/employee/import-history-upload/sample'
+  defaults:
+    _controller: '\Drupal\employee_import_history\Controller\EmployeeImportHistoryController::downloadSample'
+  requirements:
+    _permission: 'access content'
+
+employee_import_history.download_key:
+  path: '/employee/import-history-upload/download-key/{company_uid}'
+  defaults:
+    _controller: '\Drupal\employee_import_history\Controller\EmployeeImportHistoryController::downloadKey'
+    company_uid: 0
+  requirements:
+    _permission: 'access content'
+    company_uid: '\d+'

@@ -16,6 +16,8 @@ class CoachImportForm extends FormBase {
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
 
+    $selected_company = $form_state->getValue('company_id') ?? \Drupal::request()->query->get('field_company_target_id');
+
     $form['company_id'] = [
       '#type' => 'select',
       '#title' => $this->t('Company Name'),
@@ -42,10 +44,15 @@ class CoachImportForm extends FormBase {
 
     $form['actions'] = ['#type' => 'actions'];
 
+    // FIXED: pass selected company to download controller
     $form['actions']['download_key'] = [
       '#type' => 'link',
       '#title' => $this->t('Download coach Key'),
-      '#url' => Url::fromRoute('coach_csv_import.download_key'),
+      '#url' => Url::fromRoute('coach_csv_import.download_key', [], [
+        'query' => [
+          'field_company_target_id' => $selected_company,
+        ],
+      ]),
       '#attributes' => ['class' => ['button']],
     ];
 

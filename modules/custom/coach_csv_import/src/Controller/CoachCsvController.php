@@ -14,20 +14,21 @@ class CoachCsvController {
    */
   public function downloadKey(Request $request) {
 
-    $company_id = $request->query->get('company');
+    // FIXED: read correct parameter
+    $company_id = $request->query->get('field_company_target_id');
 
     $rows = [];
 
-    // CSV Header
-    $rows[] = ['email','first_name','last_name','name'];
+    // CSV header
+    $rows[] = ['email','first_name','last_name','display_name'];
 
     $query = \Drupal::entityQuery('profile')
-      ->condition('type', 'coach')
+      ->condition('type','coach')
       ->accessCheck(FALSE);
 
     // Apply company filter
     if (!empty($company_id)) {
-      $query->condition('field_company_target_id.target_id', $company_id);
+      $query->condition('field_company_target_id.target_id',$company_id);
     }
 
     $profile_ids = $query->execute();
@@ -40,24 +41,30 @@ class CoachCsvController {
 
         $user = User::load($profile->getOwnerId());
 
-        if ($user) {
-
-          $email = $user->getEmail();
-          $name  = $user->getDisplayName();
-
-          $first = '';
-          $last  = '';
-
-          if ($profile->hasField('field_first_name')) {
-            $first = $profile->get('field_first_name')->value;
-          }
-
-          if ($profile->hasField('field_last_name')) {
-            $last = $profile->get('field_last_name')->value;
-          }
-
-          $rows[] = [$email,$first,$last,$name];
+        if (!$user) {
+          continue;
         }
+
+        $email = $user->getEmail();
+        $display_name = $user->getDisplayName();
+
+        $first = '';
+        $last  = '';
+
+        if ($profile->hasField('field_first_name') && !$profile->get('field_first_name')->isEmpty()) {
+          $first = $profile->get('field_first_name')->value;
+        }
+
+        if ($profile->hasField('field_last_name') && !$profile->get('field_last_name')->isEmpty()) {
+          $last = $profile->get('field_last_name')->value;
+        }
+
+        $rows[] = [
+          $email,
+          $first,
+          $last,
+          $display_name
+        ];
       }
     }
 
@@ -86,7 +93,7 @@ class CoachCsvController {
   public function downloadSample() {
 
     $rows = [
-      ['email','first_name','last_name','name'],
+      ['email','first_name','last_name','display_name'],
       ['coach@example.com','John','Doe','John Doe']
     ];
 
